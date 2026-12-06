@@ -1,0 +1,153 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #e8fbff;
+  user-select: none;
+  background-color: #05060f;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(0, 240, 255, 0.10), transparent 55%),
+    radial-gradient(circle at 15% 90%, rgba(176, 38, 255, 0.12), transparent 45%),
+    linear-gradient(rgba(0, 240, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 10px;
+  color: #00f0ff;
+  text-shadow:
+    0 0 8px rgba(0, 240, 255, 0.9),
+    0 0 24px rgba(0, 240, 255, 0.55),
+    0 0 48px rgba(0, 240, 255, 0.3);
+}
+
+.dice {
+  width: 180px;
+  height: 180px;
+  padding: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 8px;
+  border: 2px solid rgba(0, 240, 255, 0.75);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(18, 22, 48, 0.95), rgba(8, 10, 26, 0.95));
+  box-shadow:
+    0 0 18px rgba(0, 240, 255, 0.55),
+    0 0 52px rgba(176, 38, 255, 0.35),
+    inset 0 0 24px rgba(0, 240, 255, 0.18),
+    inset 0 0 4px rgba(255, 43, 214, 0.5);
+}
+
+.pip {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d8ffff, #00f0ff 55%, #0088aa);
+  box-shadow:
+    0 0 10px rgba(0, 240, 255, 0.95),
+    0 0 22px rgba(0, 240, 255, 0.65),
+    inset 0 0 6px rgba(255, 255, 255, 0.8);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  align-self: center;
+  justify-self: center;
+}
+
+.pip.on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.dice.rolling {
+  animation:
+    shake 0.12s linear infinite,
+    glow 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes shake {
+  0%   { transform: rotate(0deg) translate(0, 0); }
+  25%  { transform: rotate(-8deg) translate(-3px, 2px); }
+  50%  { transform: rotate(6deg) translate(3px, -2px); }
+  75%  { transform: rotate(-4deg) translate(-2px, -2px); }
+  100% { transform: rotate(0deg) translate(0, 0); }
+}
+
+@keyframes glow {
+  from {
+    border-color: rgba(0, 240, 255, 0.75);
+    box-shadow:
+      0 0 18px rgba(0, 240, 255, 0.55),
+      0 0 52px rgba(176, 38, 255, 0.35),
+      inset 0 0 24px rgba(0, 240, 255, 0.18);
+  }
+  to {
+    border-color: rgba(255, 43, 214, 0.95);
+    box-shadow:
+      0 0 32px rgba(255, 43, 214, 0.8),
+      0 0 80px rgba(176, 38, 255, 0.55),
+      inset 0 0 36px rgba(255, 43, 214, 0.35);
+  }
+}
+
+.result {
+  font-size: 20px;
+  height: 28px;
+  letter-spacing: 2px;
+  color: #ff2bd6;
+  text-shadow:
+    0 0 8px rgba(255, 43, 214, 0.8),
+    0 0 22px rgba(255, 43, 214, 0.45);
+}
+
+button {
+  padding: 14px 44px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(255, 43, 214, 0.22), rgba(0, 240, 255, 0.18));
+  border: 2px solid #ff2bd6;
+  border-radius: 8px;
+  cursor: pointer;
+  text-shadow: 0 0 8px rgba(255, 43, 214, 0.9);
+  box-shadow:
+    0 0 14px rgba(255, 43, 214, 0.65),
+    0 0 32px rgba(255, 43, 214, 0.32),
+    inset 0 0 14px rgba(255, 43, 214, 0.25);
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  border-color: #00f0ff;
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.3), rgba(176, 38, 255, 0.28));
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 20px rgba(0, 240, 255, 0.85),
+    0 0 46px rgba(0, 240, 255, 0.45),
+    inset 0 0 18px rgba(0, 240, 255, 0.3);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  box-shadow: none;
+}

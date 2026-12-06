@@ -22,29 +22,48 @@ function showFace(value) {
   });
 }
 
-button.addEventListener('click', () => {
+// 从服务端掷骰：结果由服务端生成，前端只负责显示
+async function rollFromServer() {
+  const response = await fetch('/api/roll', { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error('服务端返回 ' + response.status);
+  }
+  const data = await response.json();
+  const value = data.value;
+  if (!Number.isInteger(value) || value < 1 || value > 6) {
+    throw new Error('服务端返回了无效点数');
+  }
+  return value;
+}
+
+button.addEventListener('click', async () => {
   if (rolling) return;
   rolling = true;
   button.disabled = true;
   dice.classList.add('rolling');
   result.textContent = '滚动中...';
 
-  let ticks = 0;
-  const timer = setInterval(() => {
-    showFace(Math.floor(Math.random() * 6) + 1);
-    ticks++;
-
-    if (ticks >= 12) {
-      clearInterval(timer);
-      const final = Math.floor(Math.random() * 6) + 1;
-      showFace(final);
-      dice.classList.remove('rolling');
-      result.textContent = '掷出了 ' + final + ' 点';
-      button.disabled = false;
-      rolling = false;
-    }
+  // 动画期间只是视觉滚动，不产生最终结果
+  let tick = 0;
+  const spinner = setInterval(() => {
+    tick = (tick % 6) + 1;
+    showFace(tick);
   }, 80);
+
+  try {
+    const value = await rollFromServer();
+    clearInterval(spinner);
+    showFace(value);
+    result.textContent = '掷出了 ' + value + ' 点';
+  } catch (error) {
+    clearInterval(spinner);
+    result.textContent = '请求失败：' + error.message;
+  } finally {
+    dice.classList.remove('rolling');
+    button.disabled = false;
+    rolling = false;
+  }
 });
 
-// 页面打开时先显示一个随机点数
-showFace(Math.floor(Math.random() * 6) + 1);
+// 页面打开时从服务端取一个点数显示，前端不自己生成
+rollFromServer().then(showFace).catch(() => {});
