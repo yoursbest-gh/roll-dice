@@ -151,3 +151,58 @@ button:disabled {
   cursor: default;
   box-shadow: none;
 }
+
+.history {
+  width: min(420px, 90vw);
+  margin-top: 8px;
+  padding: 20px 24px;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 12px;
+  background: rgba(8, 10, 26, 0.65);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.12), inset 0 0 20px rgba(0, 240, 255, 0.06);
+}
+
+.history h2 {
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #00f0ff;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+}
+
+.history ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  border-left: 2px solid rgba(255, 43, 214, 0.5);
+  background: rgba(0, 240, 255, 0.04);
+  font-size: 14px;
+}
+
+.history .roll-value {
+  color: #ff2bd6;
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(255, 43, 214, 0.5);
+}
+
+.history .roll-time {
+  color: #9fb8cc;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.history .empty {
+  color: #7a8aa0;
+  font-size: 14px;
+  text-align: center;
+  padding: 10px 0;
+}

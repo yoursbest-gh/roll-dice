@@ -11,9 +11,16 @@ const faces = {
 const dice = document.getElementById('dice');
 const result = document.getElementById('result');
 const button = document.getElementById('rollBtn');
+const historyList = document.getElementById('historyList');
 const pips = dice.querySelectorAll('.pip');
 
 let rolling = false;
+
+// 线上分享链接需要在子请求里带上 sharecode，否则会被网关拦截
+const shareCode = new URLSearchParams(window.location.search).get('sharecode');
+function apiUrl(path) {
+  return shareCode ? path + '?sharecode=' + encodeURIComponent(shareCode) : path;
+}
 
 function showFace(value) {
   const active = faces[value];
@@ -22,9 +29,18 @@ function showFace(value) {
   });
 }
 
-// 从服务端掷骰：结果由服务端生成，前端只负责显示
+// 把服务端返回的 UTC 时间转成本地时间显示
+function formatTime(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const pad = (n) => String(n).padStart(2, '0');
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) +
+    ' ' + pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds());
+}
+
+// 从服务端掷骰：结果由服务端生成并入库，前端只负责显示
 async function rollFromServer() {
-  const response = await fetch('/api/roll', { cache: 'no-store' });
+  const response = await fetch(apiUrl('/api/roll'), { cache: 'no-store' });
   if (!response.ok) {
     throw new Error('服务端返回 ' + response.status);
   }
@@ -34,6 +50,43 @@ async function rollFromServer() {
     throw new Error('服务端返回了无效点数');
   }
   return value;
+}
+
+// 读取最近 10 条历史记录
+async function loadHistory() {
+  try {
+    const response = await fetch(apiUrl('/api/history'), { cache: 'no-store' });
+    if (!response.ok) return;
+    const data = await response.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+
+    historyList.replaceChildren();
+
+    if (items.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = '暂无记录';
+      historyList.appendChild(li);
+      return;
+    }
+
+    items.forEach((item) => {
+      const li = document.createElement('li');
+
+      const value = document.createElement('span');
+      value.className = 'roll-value';
+      value.textContent = item.value + ' 点';
+
+      const time = document.createElement('span');
+      time.className = 'roll-time';
+      time.textContent = formatTime(item.created_at);
+
+      li.append(value, time);
+      historyList.appendChild(li);
+    });
+  } catch (error) {
+    // 历史加载失败不影响掷骰功能
+  }
 }
 
 button.addEventListener('click', async () => {
@@ -55,6 +108,7 @@ button.addEventListener('click', async () => {
     clearInterval(spinner);
     showFace(value);
     result.textContent = '掷出了 ' + value + ' 点';
+    await loadHistory();
   } catch (error) {
     clearInterval(spinner);
     result.textContent = '请求失败：' + error.message;
@@ -65,5 +119,5 @@ button.addEventListener('click', async () => {
   }
 });
 
-// 页面打开时从服务端取一个点数显示，前端不自己生成
-rollFromServer().then(showFace).catch(() => {});
+// 页面打开时从服务端取一个点数显示，并加载历史
+rollFromServer().then(loadHistory).catch(() => loadHistory());
