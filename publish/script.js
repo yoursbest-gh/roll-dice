@@ -12,6 +12,7 @@ const dice = document.getElementById('dice');
 const result = document.getElementById('result');
 const button = document.getElementById('rollBtn');
 const historyList = document.getElementById('historyList');
+const statsList = document.getElementById('statsList');
 const pips = dice.querySelectorAll('.pip');
 
 let rolling = false;
@@ -89,6 +90,43 @@ async function loadHistory() {
   }
 }
 
+// 读取每分钟自动统计记录
+async function loadStats() {
+  try {
+    const response = await fetch(apiUrl('/api/stats'), { cache: 'no-store' });
+    if (!response.ok) return;
+    const data = await response.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+
+    statsList.replaceChildren();
+
+    if (items.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = '暂无统计（每分钟自动更新）';
+      statsList.appendChild(li);
+      return;
+    }
+
+    items.forEach((item) => {
+      const li = document.createElement('li');
+
+      const time = document.createElement('span');
+      time.className = 'roll-time';
+      time.textContent = formatTime(item.stat_at);
+
+      const count = document.createElement('span');
+      count.className = 'roll-count';
+      count.textContent = item.roll_count + ' 次';
+
+      li.append(time, count);
+      statsList.appendChild(li);
+    });
+  } catch (error) {
+    // 统计加载失败不影响掷骰功能
+  }
+}
+
 button.addEventListener('click', async () => {
   if (rolling) return;
   rolling = true;
@@ -109,6 +147,7 @@ button.addEventListener('click', async () => {
     showFace(value);
     result.textContent = '掷出了 ' + value + ' 点';
     await loadHistory();
+    await loadStats();
   } catch (error) {
     clearInterval(spinner);
     result.textContent = '请求失败：' + error.message;
@@ -119,5 +158,8 @@ button.addEventListener('click', async () => {
   }
 });
 
-// 页面打开时从服务端取一个点数显示，并加载历史
+// 页面打开时从服务端取一个点数显示，并加载历史和统计
 rollFromServer().then(loadHistory).catch(() => loadHistory());
+loadStats();
+// 统计每分钟才更新一次，前端每 30 秒自动刷新显示
+setInterval(loadStats, 30000);
